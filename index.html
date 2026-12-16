@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>ESP32 Sensor Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f4f7;
+      text-align: center;
+      padding: 30px;
+    }
+
+    .card {
+      max-width: 450px;
+      margin: auto;
+      background: white;
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 4px 15px #bbb;
+    }
+
+    .value {
+      font-size: 28px;
+      margin: 18px;
+    }
+
+    #status {
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>ESP32 Sensor Dashboard</h1>
+
+    <div class="value">
+      Temperature: <span id="temperature">--</span> °C
+    </div>
+
+    <div class="value">
+      Humidity: <span id="humidity">--</span> %
+    </div>
+
+    <div class="value">
+      Light: <span id="light">--</span>
+    </div>
+
+    <p>Device: <span id="device">--</span></p>
+    <p id="status">Waiting for sensor data...</p>
+  </div>
+
+  <script>
+    async function updateDashboard() {
+      try {
+        const response = await fetch("/api/sensor");
+        const data = await response.json();
+
+        document.getElementById("temperature").textContent =
+          data.temperature ?? "--";
+
+        document.getElementById("humidity").textContent =
+          data.humidity ?? "--";
+
+        document.getElementById("light").textContent =
+          data.light ?? "--";
+
+        document.getElementById("device").textContent =
+          data.device_id ?? "--";
+
+        document.getElementById("status").textContent =
+          data.received_at
+            ? "Last update: " + data.received_at
+            : "Waiting for sensor data...";
+      } catch (error) {
+        document.getElementById("status").textContent =
+          "Unable to connect to server";
+      }
+    }
+
+    updateDashboard();
+    setInterval(updateDashboard, 5000);
+  </script>
+</body>
+</html>
